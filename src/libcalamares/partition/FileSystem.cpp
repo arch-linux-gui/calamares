@@ -78,7 +78,13 @@ untranslatedFS( FileSystem::Type t )
     case FileSystem::Type::ReiserFS:
         return QStringLiteral( "reiserfs" );
     default:
+#if WITH_KPMcore >= 0x261200
+        // KPMcore 26.12 returns display names ("Btrfs", "Linux swap") from
+        // nameForType( t, { "C" } ); GlobalStorage "fs" needs "btrfs", "linuxswap".
+        return FileSystem::untranslatedNameForType( t );
+#else
         return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
+#endif
     }
     QT_WARNING_POP
 }

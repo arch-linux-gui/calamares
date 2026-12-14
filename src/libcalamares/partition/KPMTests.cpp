@@ -76,7 +76,11 @@ KPMTests::testFSNames()
     fsNames.reserve( fstypes.count() );
     for ( const auto t : fstypes )
     {
+#if WITH_KPMcore >= 0x261200
+        QString s = FileSystem::untranslatedNameForType( t );
+#else
         QString s = FileSystem::nameForType( t, { "C" } );  // Untranslated
+#endif
         cDebug() << Logger::SubEntry << s;
         fsNames.append( s );
     }
@@ -97,6 +101,10 @@ KPMTests::testFSNames()
     QVERIFY( calaFSNames.contains( "ext4" ) );
     QVERIFY( !calaFSNames.contains( "reiser" ) );
     QVERIFY( calaFSNames.contains( "reiserfs" ) );  // whole point of Cala's own implementation
+    // GlobalStorage "fs" and the Python modules expect these spellings
+    QCOMPARE( Calamares::Partition::untranslatedFS( FileSystem::Btrfs ), QStringLiteral( "btrfs" ) );
+    QCOMPARE( Calamares::Partition::untranslatedFS( FileSystem::Xfs ), QStringLiteral( "xfs" ) );
+    QCOMPARE( Calamares::Partition::untranslatedFS( FileSystem::LinuxSwap ), QStringLiteral( "linuxswap" ) );
 
     // Lists are the same except for .. the exceptions
     QStringList exceptionalNames { "reiser", "reiserfs" };
